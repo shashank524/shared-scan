@@ -68,6 +68,13 @@ void BM_SharedScanLookup(benchmark::State& state) {
 }
 BENCHMARK(BM_SharedScanLookup)->RangeMultiplier(2)->Range(1, 64)->Unit(benchmark::kMillisecond);
 
+void BM_SharedScanGrouped(benchmark::State& state) {
+    run_agents(state, [](const auto& table, auto agents) {
+        return value_or_exit(sscan::shared_scan_grouped(table, agents));
+    });
+}
+BENCHMARK(BM_SharedScanGrouped)->RangeMultiplier(2)->Range(1, 64)->Unit(benchmark::kMillisecond);
+
 }  // namespace
 
 BENCHMARK_MAIN();

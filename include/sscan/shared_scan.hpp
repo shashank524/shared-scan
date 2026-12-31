@@ -27,4 +27,10 @@ std::expected<std::vector<std::int64_t>, std::string> shared_scan(
 std::expected<std::vector<std::int64_t>, std::string> shared_scan_lookup(
     const LineitemView& table, std::span<const AgentQuery> agents);
 
+// The same answers, limits and expected values as shared_scan_lookup, but adds each
+// row once, to a running total for its mask. The totals are split among the agents
+// afterwards.
+std::expected<std::vector<std::int64_t>, std::string> shared_scan_grouped(
+    const LineitemView& table, std::span<const AgentQuery> agents);
+
 }  // namespace sscan

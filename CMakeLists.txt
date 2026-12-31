@@ -20,7 +20,7 @@ FetchContent_Declare(benchmark
   URL https://github.com/google/benchmark/archive/refs/tags/v1.9.1.tar.gz)
 FetchContent_MakeAvailable(googletest benchmark)
 
-add_library(sscan src/table.cpp src/q6.cpp src/agents.cpp src/shared_scan.cpp src/shared_scan_lookup.cpp src/workload.cpp)
+add_library(sscan src/table.cpp src/q6.cpp src/agents.cpp src/agent_masks.cpp src/shared_scan.cpp src/shared_scan_lookup.cpp src/shared_scan_grouped.cpp src/workload.cpp)
 target_include_directories(sscan PUBLIC include)
 target_compile_options(sscan PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 # Tune for the machine we build on; benchmarks are not meant to be portable binaries.

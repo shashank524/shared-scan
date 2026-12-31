@@ -30,6 +30,7 @@ CPP_NAMES = {
     "BM_SeparateScans": "separate",
     "BM_SharedScan": "shared",
     "BM_SharedScanLookup": "shared_lookup",
+    "BM_SharedScanGrouped": "shared_grouped",
 }
 
 

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <random>
 #include <vector>
 
 #include "sscan/shared_scan.hpp"
@@ -41,6 +42,7 @@ protected:
 
 INSTANTIATE_TEST_SUITE_P(PartA, SharedScan, testing::Values(&sscan::shared_scan));
 INSTANTIATE_TEST_SUITE_P(PartB, SharedScan, testing::Values(&sscan::shared_scan_lookup));
+INSTANTIATE_TEST_SUITE_P(PartC, SharedScan, testing::Values(&sscan::shared_scan_grouped));
 
 }  // namespace
 
@@ -91,6 +93,42 @@ TEST_P(SharedScan, DoesNotOverflow32Bits) {
 TEST_P(SharedScan, RejectsTooManyAgents) {
     const auto table = one_row_per_region();
     EXPECT_FALSE(scan(table, std::vector<sscan::AgentQuery>(65)));
+}
+
+// Varied filters give about 1,600 different masks, far more than the DuckDB workload.
+// A hash table that mishandles two masks sharing a slot fails here.
+TEST_P(SharedScan, HandlesManyDifferentMasks) {
+    std::mt19937 rng(42);
+    const auto pick = [&rng](std::int32_t low, std::int32_t high) {
+        const auto width = static_cast<std::uint32_t>(high - low + 1);
+        return low + static_cast<std::int32_t>(rng() % width);
+    };
+    const auto first_day = sscan::days_since_epoch(1992, 1, 1);
+
+    sscan::Lineitem table;
+    for (int row = 0; row < 50'000; ++row) {
+        table.quantity.push_back(pick(1, 50));
+        table.price.push_back(pick(1, 10'000'000));
+        table.discount.push_back(pick(0, 10));
+        table.shipdate.push_back(first_day + pick(0, 2499));
+        table.region.push_back(pick(0, 4));
+    }
+
+    std::vector<sscan::AgentQuery> agents(64);
+    for (auto& agent : agents) {
+        const auto from = first_day + pick(0, 1999);
+        const auto discount = pick(0, 5);
+        agent.filter = {.shipdate_from = from,
+                        .shipdate_until = from + pick(100, 1500),
+                        .discount_min = discount,
+                        .discount_max = discount + pick(0, 5),
+                        .quantity_below = pick(10, 51)};
+        agent.allowed_regions = static_cast<std::uint32_t>(pick(1, 31));
+    }
+
+    const auto answers = scan(table, agents);
+    ASSERT_TRUE(answers) << answers.error();
+    EXPECT_EQ(*answers, sscan::separate_scans(table.view(), agents));
 }
 
 TEST_P(SharedScan, MatchesDuckDBForAllAgents) {
