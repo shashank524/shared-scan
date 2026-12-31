@@ -42,3 +42,5 @@ foreach(name q6_bench agents_bench)
   target_link_libraries(${name} PRIVATE sscan benchmark::benchmark)
   target_compile_definitions(${name} PRIVATE SSCAN_DATA_DIR="${CMAKE_SOURCE_DIR}/data")
 endforeach()
+# Counts the different masks, using a header private to the library.
+target_include_directories(agents_bench PRIVATE src)

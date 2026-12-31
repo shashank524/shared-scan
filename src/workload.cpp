@@ -4,8 +4,9 @@
 
 namespace sscan {
 
-std::expected<Workload, std::string> load_workload(const std::filesystem::path& dir) {
-    const auto path = dir / "agents.txt";
+std::expected<Workload, std::string> load_workload(const std::filesystem::path& dir,
+                                                  const std::string& file) {
+    const auto path = dir / file;
     std::ifstream in(path);
     if (!in) {
         return std::unexpected("cannot open " + path.string());

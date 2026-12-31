@@ -17,7 +17,7 @@ void fill_totals(std::vector<std::int64_t> &totals, std::uint64_t mask,
     }
 }
 
-constexpr auto N_SLOT_BITS = 12;
+constexpr auto N_SLOT_BITS = 16;
 constexpr std::size_t N_SLOTS = 1 << N_SLOT_BITS;
 constexpr auto ODD_MULTIPLIER = 0x9E3779B97F4A7C15;
 constexpr auto N_BIT_SHIFTS = 64 - N_SLOT_BITS;

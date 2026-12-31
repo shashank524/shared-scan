@@ -135,10 +135,14 @@ TEST_P(SharedScan, MatchesDuckDBForAllAgents) {
     const auto dir = std::filesystem::path(SSCAN_DATA_DIR) / "sf0.01";
     const auto table = sscan::load_lineitem(dir);
     ASSERT_TRUE(table) << table.error();
-    const auto workload = sscan::load_workload(dir);
-    ASSERT_TRUE(workload) << workload.error();
 
-    const auto answers = scan(*table, workload->agents);
-    ASSERT_TRUE(answers) << answers.error();
-    EXPECT_EQ(*answers, workload->expected);
+    for (const char* file : {"agents.txt", "agents_varied.txt", "agents_worst.txt"}) {
+        SCOPED_TRACE(file);
+        const auto workload = sscan::load_workload(dir, file);
+        ASSERT_TRUE(workload) << workload.error();
+
+        const auto answers = scan(*table, workload->agents);
+        ASSERT_TRUE(answers) << answers.error();
+        EXPECT_EQ(*answers, workload->expected);
+    }
 }

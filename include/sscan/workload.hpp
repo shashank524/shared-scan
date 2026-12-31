@@ -16,7 +16,8 @@ struct Workload {
     std::vector<std::int64_t> expected;
 };
 
-// Reads agents.txt, written by scripts/generate_data.py.
-std::expected<Workload, std::string> load_workload(const std::filesystem::path& dir);
+// Reads one of the agent files written by scripts/generate_data.py.
+std::expected<Workload, std::string> load_workload(
+    const std::filesystem::path& dir, const std::string& file = "agents.txt");
 
 }  // namespace sscan

@@ -37,7 +37,7 @@ CPP_NAMES = {
 def run_cpp() -> dict[str, dict[int, float]]:
     """Run the C++ benchmark, which checks its own answers against DuckDB's."""
     command = [ROOT / "build/release/agents_bench", "--benchmark_format=json",
-               "--benchmark_min_time=0.05s", f"--benchmark_repetitions={RUNS}",
+               "--benchmark_filter=/similar/", "--benchmark_min_time=0.05s", f"--benchmark_repetitions={RUNS}",
                "--benchmark_report_aggregates_only=true"]
     output = subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
@@ -46,7 +46,7 @@ def run_cpp() -> dict[str, dict[int, float]]:
         if row.get("error_occurred"):
             raise SystemExit(f"{row['name']}: {row['error_message']}")
         if row["aggregate_name"] == "median":
-            name, count = row["run_name"].split("/")
+            name, _, count = row["run_name"].split("/")
             times[CPP_NAMES[name]][int(count)] = row["real_time"]
     return times
 
