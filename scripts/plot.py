@@ -20,7 +20,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 # (key, label, colour), in a fixed colour-blind-safe order.
 SERIES = [
-    ("shared_lookup", "Shared scan (this project)", "#257de0"),
+    ("shared_grouped", "Shared scan (this project)", "#257de0"),
     ("duckdb_separate", "DuckDB, one query per agent", "#f47230"),
     ("separate", "Separate scans (C++)", "#00b894"),
     ("duckdb_masks", "DuckDB, best shared SQL", "#f2a600"),
@@ -64,10 +64,11 @@ def draw_steps(data: dict) -> None:
     """Show how much each step contributes at 64 agents."""
     steps = [("Separate scans", "separate"),
              ("One shared scan,\nchecking every agent", "shared"),
-             ("One shared scan,\nwith lookup tables", "shared_lookup")]
+             ("One shared scan,\nwith lookup tables", "shared_lookup"),
+             ("One shared scan,\ngrouped by mask", "shared_grouped")]
     times = [data["median_ms"][key]["64"] for _, key in steps]
 
-    fig, ax = plt.subplots(figsize=(9, 2.9), facecolor="white")
+    fig, ax = plt.subplots(figsize=(9, 3.6), facecolor="white")
     ax.barh(range(len(steps)), times, height=0.45, color="#257de0")
     for y, ms in enumerate(times):
         ax.annotate(f"{ms:.0f} ms", (ms, y), xytext=(8, 0), textcoords="offset points",
@@ -80,8 +81,8 @@ def draw_steps(data: dict) -> None:
     ax.spines[:].set_visible(False)
     fig.suptitle("Most of the speedup comes from the lookup tables", x=0.02, ha="left",
                  fontsize=14, fontweight="bold")
-    fig.text(0.02, 0.83, "Time to answer 64 agents in C++. Lower is better.", color=MUTED)
-    fig.subplots_adjust(left=0.22, right=0.98, top=0.78, bottom=0.03)
+    fig.text(0.02, 0.86, "Time to answer 64 agents in C++. Lower is better.", color=MUTED)
+    fig.subplots_adjust(left=0.22, right=0.98, top=0.82, bottom=0.03)
     fig.savefig(RESULTS / "steps.png", dpi=160)
 
 
